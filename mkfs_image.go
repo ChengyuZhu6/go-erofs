@@ -315,7 +315,7 @@ func (fsys *Writer) copyInlineData(img *image, e *fsEntry) error {
 	if err != nil {
 		return err
 	}
-	defer src.Close()
+	defer func() { _ = src.Close() }()
 
 	dst := &File{fs: fsys, entry: e}
 	if fsys.dataFile != nil && !fsys.compress {

@@ -123,12 +123,12 @@ func TestCompressedWriter(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer meta.Close()
+		defer func() { _ = meta.Close() }()
 		blob, err := os.Create(filepath.Join(root, "blob.erofs"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer blob.Close()
+		defer func() { _ = blob.Close() }()
 		options := []erofs.CreateOpt{erofs.WithCompression(), erofs.WithBuildTime(0, 0)}
 		if external {
 			options = append(options, erofs.WithDataFile(blob))
@@ -183,12 +183,12 @@ func TestCompressedWriter(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer childMeta.Close()
+			defer func() { _ = childMeta.Close() }()
 			childBlob, err := os.Create(filepath.Join(root, "child.blob"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer childBlob.Close()
+			defer func() { _ = childBlob.Close() }()
 			child := erofs.Create(childMeta, erofs.WithCompression(), erofs.WithDataFile(childBlob), erofs.WithBuildTime(0, 0), erofs.WithHotFiles("new"))
 			if err := child.CopyFrom(parent, erofs.MetadataOnly()); err != nil {
 				t.Fatalf("compressed inheritance: %v", err)
@@ -853,7 +853,7 @@ func TestReadAtRangePayloadEOF(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	got := make([]byte, len(want))
 	n, err := file.(io.ReaderAt).ReadAt(got, 0)
 	if n != len(want) || err != nil || !bytes.Equal(got, want) {
@@ -967,7 +967,7 @@ func TestInlineMetadataDeviceMapping(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer file.Close()
+			defer func() { _ = file.Close() }()
 			got := make([]byte, len(want))
 			if n, err := file.(io.ReaderAt).ReadAt(got, 0); n != len(want) || err != nil || !bytes.Equal(got, want) {
 				t.Fatalf("inline ReadAt n=%d err=%v, must read tail from metadata", n, err)

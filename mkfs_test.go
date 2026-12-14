@@ -390,7 +390,7 @@ func TestCopyEntriesHardlinkContentSurvivesTreeChanges(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					defer external.Close()
+					defer func() { _ = external.Close() }()
 					createOpts = append(createOpts, erofs.WithDataFile(external))
 					if mode == "compressed-datafile" {
 						createOpts = append(createOpts, erofs.WithCompression())
@@ -801,7 +801,7 @@ func TestCopyFromMetadataOnlyPreservesPrimaryInlineData(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					defer extra.Close()
+					defer func() { _ = extra.Close() }()
 					opts = append(opts, erofs.WithDataFile(extra))
 					if output == "compressed-datafile" {
 						opts = append(opts, erofs.WithCompression())

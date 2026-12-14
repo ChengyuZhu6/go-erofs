@@ -21,7 +21,7 @@ func TestWriterLZ4ConfigActualMaximum(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				defer meta.Close()
+				defer func() { _ = meta.Close() }()
 				opts := []erofs.CreateOpt{erofs.WithBlockSize(blockSize), erofs.WithCompression()}
 				var readOpts []erofs.OpenOpt
 				if external {
@@ -29,7 +29,7 @@ func TestWriterLZ4ConfigActualMaximum(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					defer blob.Close()
+					defer func() { _ = blob.Close() }()
 					opts = append(opts, erofs.WithDataFile(blob))
 					readOpts = append(readOpts, erofs.WithExtraDevices(blob))
 				}
@@ -77,7 +77,7 @@ func TestWriterLZ4ConfigActualMaximum(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer meta.Close()
+			defer func() { _ = meta.Close() }()
 			writer := erofs.Create(meta, erofs.WithBlockSize(512))
 			if err := writer.CopyEntries(erofs.SourceEntries{
 				BlockSize: 512, ExternalDeviceBlocks: []uint64{512},
@@ -116,7 +116,7 @@ func TestWriterSubpageChunkBoundaries(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer meta.Close()
+			defer func() { _ = meta.Close() }()
 			first := bytes.Repeat([]byte("a"), 4096)
 			second := bytes.Repeat([]byte("b"), 4096)
 			ranges := []erofs.DataRange{{Device: 0, Offset: 0, Size: 512}, {Device: 1, Offset: 0, Size: 3584}}
@@ -176,7 +176,7 @@ func TestWriterHotDataPrefix(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer meta.Close()
+			defer func() { _ = meta.Close() }()
 			hotPath := "z-hot"
 			if tc.alias {
 				hotPath = "zz-alias"
@@ -191,7 +191,7 @@ func TestWriterHotDataPrefix(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				defer blob.Close()
+				defer func() { _ = blob.Close() }()
 				options = append(options, erofs.WithDataFile(blob))
 				readOptions = append(readOptions, erofs.WithExtraDevices(blob))
 			}
@@ -281,7 +281,7 @@ func BenchmarkWriterCompressedMetadata(b *testing.B) {
 			if err != nil {
 				b.Fatal(err)
 			}
-			defer meta.Close()
+			defer func() { _ = meta.Close() }()
 			source := erofs.SourceEntries{BlockSize: 4096, ExternalDeviceBlocks: []uint64{16}}
 			for i := 0; i < count; i++ {
 				entry := erofs.SourceEntry{Path: fmt.Sprintf("/file-%04d", i), Mode: 0o444, Size: 16 * 4096}
@@ -326,7 +326,7 @@ func TestWriterEncodedRangeDeviceBounds(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer meta.Close()
+			defer func() { _ = meta.Close() }()
 			writer := erofs.Create(meta, erofs.WithBlockSize(4096))
 			err = writer.CopyEntries(erofs.SourceEntries{
 				BlockSize:            4096,
